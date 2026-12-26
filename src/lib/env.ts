@@ -3,28 +3,34 @@ import z from 'zod';
 
 config({
   path:".env",
+  quiet:true,
 });
 
 const ENV_Schema = z.object({
+  NODE_ENV: z.string().default("development"),
+  PORT: z.coerce.number().int().default(4000),
+  DATABASE_URL: z.string(),
+
   JWT_SECRET: z.string().default("key"),
-  JWT_EXPIRTATION_TIME_IN_SECONDS: z.number().default(60),
-  JWT_TOKEN_COOKIE_AGE_IN_SECONDS: z.number().default(60),
-  REFRESH_TOKEN_EXPIRATION_TIME_IN_SECONDS: z.number().default(120),
-  REFRESH_TOKEN_COOKIE_AGE_IN_SECONDS: z.number().default(120),
+  JWT_EXPIRTATION_TIME_IN_SECONDS: z.coerce.number().default(60),
+  JWT_TOKEN_COOKIE_AGE_IN_SECONDS: z.coerce.number().default(60),
+  REFRESH_TOKEN_EXPIRATION_TIME_IN_SECONDS: z.coerce.number().default(120),
+  REFRESH_TOKEN_COOKIE_AGE_IN_SECONDS: z.coerce.number().default(120),
+  SESSION_SECRET: z.string().default("supersecret"),
 
   GOOGLE_CLIENT_ID: z.string().optional(),
   GOOGLE_CLIENT_SECRET: z.string().optional(),
 });
 
-type ENV_Type = z.infer<typeof ENV_Schema>;
+// treat "KEY=" in .env the same as a missing key, so the defaults apply
+const definedEnv = Object.fromEntries(
+  Object.entries(process.env).filter(([, value]) => value !== "")
+);
 
-export const ENV:ENV_Type = {
-  JWT_SECRET: process.env.JWT_SECRET || "key",
-  JWT_EXPIRTATION_TIME_IN_SECONDS:Number(process.env.JWT_EXPIRTATION_TIME_IN_SECONDS) || 60 ,
-  JWT_TOKEN_COOKIE_AGE_IN_SECONDS:Number(process.env.JWT_TOKEN_COOKIE_AGE_IN_SECONDS) || 60,
-  REFRESH_TOKEN_EXPIRATION_TIME_IN_SECONDS:Number(process.env.REFRESH_TOKEN_EXPIRATION_TIME_IN_SECONDS) || 120,
-  REFRESH_TOKEN_COOKIE_AGE_IN_SECONDS:Number(process.env.REFRESH_TOKEN_COOKIE_AGE_IN_SECONDS) || 120,
+export const ENV = ENV_Schema.parse(definedEnv);
 
-  GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID || "",
-  GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET || "",
+export const isProduction = ENV.NODE_ENV === "production";
+
+if (isProduction && (!definedEnv.JWT_SECRET || !definedEnv.SESSION_SECRET)) {
+  throw new Error("JWT_SECRET and SESSION_SECRET must be set in production");
 }

@@ -5,14 +5,15 @@ import { getAllTodosController } from "../controllers/todos/getAllTodos.controll
 import { getTodoByIdController } from "../controllers/todos/getTodoById.controller";
 import { updateTodoController } from "../controllers/todos/updateTodo.controller";
 import { assignCategoryToTaskController } from "../controllers/todos/assignCategoryToTask.controller";
+import { checkAuth } from "../middleware/checkAuth";
 
 
 export function todoRouters(app:Application){
-  app.post('/todos',createTodoController);
-app.get('/todos',getAllTodosController);
-app.get('/todos/:todoId',getTodoByIdController);
-app.delete('/todos/:todoId',deleteTodoController);
-app.patch('/todos/:todoId',updateTodoController); 
+  app.post('/todos',checkAuth,createTodoController);
+app.get('/todos',checkAuth,getAllTodosController);
+app.get('/todos/:todoId',checkAuth,getTodoByIdController);
+app.delete('/todos/:todoId',checkAuth,deleteTodoController);
+app.patch('/todos/:todoId',checkAuth,updateTodoController); 
 
-app.post("/todos/assign-category",assignCategoryToTaskController); 
+app.post("/todos/assign-category",checkAuth,assignCategoryToTaskController); 
 };

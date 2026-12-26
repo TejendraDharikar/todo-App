@@ -1,29 +1,50 @@
 import  jwt  from "jsonwebtoken";
-import { Roles } from "../generated/prisma/enums";
+import { randomUUID } from "crypto";
 import { ENV } from "./env";
 
-
-export type TTokenPayload={
+// sessionId is the UserSession row, so logging out also invalidates the access token
+export type TAccessTokenPayload={
+  type:"access";
   id:number;
-  name:string;
-  email:string;
-  role:Roles;
+  sessionId:number;
 }
 
-export function generateToken(userPayload:TTokenPayload,expiryTimeInSeconds:number){
-  const token = jwt.sign(userPayload,ENV.JWT_SECRET,{
-    expiresIn:expiryTimeInSeconds,//in second
+export type TRefreshTokenPayload={
+  type:"refresh";
+  id:number;
+}
+
+type TTokenPayload = TAccessTokenPayload | TRefreshTokenPayload;
+
+export function generateAccessToken(userId:number,sessionId:number){
+  const payload:TAccessTokenPayload = {type:"access",id:userId,sessionId};
+  return jwt.sign(payload,ENV.JWT_SECRET,{
+    expiresIn:ENV.JWT_EXPIRTATION_TIME_IN_SECONDS,//in second
   });
-  return token;
 }
 
+export function generateRefreshToken(userId:number){
+  const payload:TRefreshTokenPayload = {type:"refresh",id:userId};
+  return jwt.sign(payload,ENV.JWT_SECRET,{
+    expiresIn:ENV.REFRESH_TOKEN_EXPIRATION_TIME_IN_SECONDS,//in second
+    jwtid:randomUUID(), // two logins in the same second must not get the same token
+  });
+}
 
-export function verifyToken(token:string){
+function verifyToken(token:string){
  try {
-   const userPayload =  jwt.verify(token,ENV.JWT_SECRET);
- return userPayload as TTokenPayload;
- } catch (error) {
-  console.error(`failed to verify the token`,error);
+   return jwt.verify(token,ENV.JWT_SECRET) as TTokenPayload;
+ } catch {
   return null;
  }
+}
+
+export function verifyAccessToken(token:string){
+  const payload = verifyToken(token);
+  return payload?.type==="access" ? payload : null;
+}
+
+export function verifyRefreshToken(token:string){
+  const payload = verifyToken(token);
+  return payload?.type==="refresh" ? payload : null;
 }

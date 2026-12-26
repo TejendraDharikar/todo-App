@@ -5,8 +5,10 @@ import { createCategoryRouter } from "./routers/category.router";
 import { createUserRouter } from "./routers/user.router";
 import cookieParser from 'cookie-parser';
 import { authRouter } from './googleAuth/authRouter.js';
-import "./googleAuth/passport.js";
 import { passportConfig } from './googleAuth/config.js';
+import pageRoutes from './pages/pageRoutes';
+import { errorHandler, notFoundHandler } from './middleware/errorHandler';
+import { ENV } from './lib/env';
 
 
 const app = express();
@@ -39,9 +41,14 @@ authRouter(app);
 todoRouters(app);
 createCategoryRouter(app);
 createUserRouter(app);
+app.use(pageRoutes);
+
+// these must stay last
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 
-app.listen(4000, () => {
-  console.log("listening on http://localhost:4000");
+app.listen(ENV.PORT, () => {
+  console.log(`listening on http://localhost:${ENV.PORT}`);
 
 });

@@ -1,6 +1,7 @@
 import { CreateCategoryInput } from "../controllers/categories/createCategory.controller";
 import { UpdateCategoryInput } from "../controllers/categories/updateCategory.controller";
 import { prisma } from "../lib/prisma";
+import { HttpError } from "../lib/httpError";
 
 export async function getAllCategories(){
   const category=await prisma.categories.findMany();
@@ -15,7 +16,7 @@ const category = await prisma.categories.findUnique({
 });
 
 if (!category){
-  throw new Error(`category with id-${id} not found`);
+  throw new HttpError(404,`category with id-${id} not found`);
 }
 
 return category;
@@ -29,7 +30,7 @@ export async function createCategory(data:CreateCategoryInput){
     },
   });
 
-  return createCategory;
+  return createdCategory;
 };
 
 export async function updateCategory(id:number,data:UpdateCategoryInput){
@@ -42,7 +43,7 @@ export async function updateCategory(id:number,data:UpdateCategoryInput){
     },
     data:{
       title:data.title||categoryFound.title,
-      description:data.description||categoryFound.description,
+      description:data.description??categoryFound.description,
     }
   });
   return updatedCategory;
@@ -50,7 +51,7 @@ export async function updateCategory(id:number,data:UpdateCategoryInput){
 
 export async function deleteCategory(id:number){
 
-  const categoryFound= await getCategoryById(id);
+  await getCategoryById(id);
 
   const deletedCategory=await prisma.categories.delete({
     where:{

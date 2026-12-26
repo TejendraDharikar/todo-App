@@ -3,9 +3,9 @@ import { z } from "zod";
 import { updateUser } from "../../prisma-models/user.model";
 
 const UpdateUserSchema = z.object({
-  name: z.string().optional(),
+  name: z.string().min(2).max(50).optional(),
   email: z.string().email().optional(),
-  password: z.string().min(6).optional(),
+  password: z.string().min(6).max(70).optional(),
 });
 
 export type TUpdateUserSchema = z.infer<typeof UpdateUserSchema>;

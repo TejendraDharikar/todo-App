@@ -1,13 +1,12 @@
 export{}
 declare global {
   namespace Express {
-    export interface Request {
-      user?:{
-        id:number;
-        name:string;
-        email:string;
-        role:"super_admin"|"admin"|"user";
-      };
+    // passport already types req.user as Express.User, so extend that
+    interface User {
+      id:number;
+      name:string|null;
+      email:string;
+      role:"super_admin"|"admin"|"user";
     }
   }
 }

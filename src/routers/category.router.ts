@@ -4,12 +4,13 @@ import { getCategoryByIdController } from "../controllers/categories/getCategory
 import { createCategoryController } from "../controllers/categories/createCategory.controller";
 import { updateCategoryController } from "../controllers/categories/updateCategory.controller";
 import { deleteCategoryController } from "../controllers/categories/deleteCategory.controller";
+import { checkAuth } from "../middleware/checkAuth";
 
 
 export function createCategoryRouter(app:Application){
-app.get("/categoties",getAllCategoriesController);
-app.get("/categories/:categoryId",getCategoryByIdController);
-app.post("/categories",createCategoryController);
-app.put("/categories/:categoryId",updateCategoryController);
-app.delete("/categories/:categoryId",deleteCategoryController);
+app.get("/categories",checkAuth,getAllCategoriesController);
+app.get("/categories/:categoryId",checkAuth,getCategoryByIdController);
+app.post("/categories",checkAuth,createCategoryController);
+app.put("/categories/:categoryId",checkAuth,updateCategoryController);
+app.delete("/categories/:categoryId",checkAuth,deleteCategoryController);
 }

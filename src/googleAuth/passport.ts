@@ -1,62 +1,39 @@
 // authStrategy.ts
 import passport from "passport";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
-import { prisma } from "../lib/prisma";
 import { ENV } from "../lib/env";
+import { findOrCreateGoogleUser } from "../prisma-models/user.model";
 
 
-passport.use(
-  new GoogleStrategy(
-    {
-      clientID: ENV.GOOGLE_CLIENT_ID || "",
-      clientSecret: ENV.GOOGLE_CLIENT_SECRET ||"",
-      callbackURL: "/auth/google/callback",
-    },
-    async (accessToken, refreshToken, profile, done) => {
-    
+export const isGoogleLoginEnabled = Boolean(ENV.GOOGLE_CLIENT_ID && ENV.GOOGLE_CLIENT_SECRET);
 
-      try {
-           console.log("AccessToken:", accessToken);
-    console.log("RefreshToken:", refreshToken);
-    console.log("Profile:", profile);
-        let user = await prisma.users.findUnique({
-          where: { googleId: profile.id },
-        });
-
-        const email = profile.emails?.[0]?.value;
-        if (!email) return done(new Error("No email found"), false);
-
-        if (!user) {
-          user = await prisma.users.create({
-            data: {
-              googleId: profile.id,
-              email,
-              name: profile.displayName,
-              role: "user",
-            },
+if (ENV.GOOGLE_CLIENT_ID && ENV.GOOGLE_CLIENT_SECRET) {
+  passport.use(
+    new GoogleStrategy(
+      {
+        clientID: ENV.GOOGLE_CLIENT_ID,
+        clientSecret: ENV.GOOGLE_CLIENT_SECRET,
+        callbackURL: "/auth/google/callback",
+        state: true,
+      },
+      async (accessToken, refreshToken, profile, done) => {
+        try {
+          const user = await findOrCreateGoogleUser({
+            googleId: profile.id,
+            email: profile.emails?.[0]?.value,
+            name: profile.displayName,
+            avatar: profile.photos?.[0]?.value,
           });
+          return done(null, user);
+        } catch (err) {
+          return done(err, false);
         }
-
-        return done(null, user);
-      } catch (err) {
-        return done(err, false);
       }
-    }
-  )
-);
-
-passport.serializeUser((user: any, done) => {
-  done(null, user.id); 
-});
-
-passport.deserializeUser(async (id: number, done) => {
-  try {
-    const user = await prisma.users.findUnique({ where: { id } });
-    done(null, user);
-  } catch (err) {
-    done(err, null);
-  }
-});
+    )
+  );
+} else {
+  console.warn("⚠️  Google OAuth credentials not set — Google login disabled.");
+}
 
 
 export default passport;

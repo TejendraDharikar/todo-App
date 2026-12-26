@@ -1,7 +1,8 @@
 import { TloginUserSchema } from "../controllers/users/loginUser.controller";
 import { TSignUpUserSchema } from "../controllers/users/signUpUser.controller";
 import { TUpdateUserSchema } from "../controllers/users/updateUser.controller";
-import { comparePassword } from "../lib/hash";
+import { comparePassword, hashPassword } from "../lib/hash";
+import { HttpError } from "../lib/httpError";
 import { prisma } from "../lib/prisma";
 
 export async function createUser(body:TSignUpUserSchema){
@@ -15,7 +16,7 @@ export async function createUser(body:TSignUpUserSchema){
     },
   });
   if(userFound){
-    throw new Error(`user already exists`);
+    throw new HttpError(409,`user already exists`);
   };
 
 
@@ -35,20 +36,30 @@ export async function loginUser(data:TloginUserSchema) {
   const dataFound =await prisma.users.findFirst({
     where:{
       name:data.name
+    },
+    omit:{
+      password:false
     }
   })
 if (!dataFound){
-  throw new Error(`you are not registered! please register. `);
+  throw new HttpError(401,`you are not registered! please register. `);
 };
 
-//check if password matches
-const isPasswordCorrect=await comparePassword(dataFound.password,data.password)
+const {password,...user}=dataFound;
 
-if(!isPasswordCorrect){
-  throw new Error(`username or password incorrect !!`);
+// accounts created with google have no password
+if(!password){
+  throw new HttpError(401,`this account uses google login`);
 }
 
-  return dataFound; 
+//check if password matches
+const isPasswordCorrect=await comparePassword(password,data.password)
+
+if(!isPasswordCorrect){
+  throw new HttpError(401,`username or password incorrect !!`);
+}
+
+  return user; 
 }
 
 export async function getAllUsers(){
@@ -62,7 +73,7 @@ export async function getUserById(id:number){
     where:{id:id},
   });
   if(!user){
-    throw new Error (`user with id ${id} not found`);
+    throw new HttpError(404,`user with id ${id} not found`);
   }
   return user;
 };
@@ -70,20 +81,19 @@ export async function getUserById(id:number){
 export async function updateUser(id:number,data:TUpdateUserSchema){
  const userFound= await getUserById(id);
 
-if(userFound.email!==data.email){
-
-const emailsFound=await prisma.users.findMany({
+const otherUser=await prisma.users.findFirst({
   where:{
-    email:data.email ||'',
+    id:{not:id},
+    OR:[
+      {email:data.email || userFound.email},
+      ...(data.name ? [{name:data.name}] : []),
+    ],
   }
  });
 
- if (emailsFound){
-  throw new Error(`email already exist use different error`)
+ if (otherUser){
+  throw new HttpError(409,`email or name already exists, use a different one`)
  };
-};
-
- 
 
   const updatedUser=await prisma.users.update({
     where:{
@@ -92,7 +102,7 @@ const emailsFound=await prisma.users.findMany({
     data:{
       email:data.email || userFound.email,
       name:data.name || userFound.name,
-      password:data.password || userFound.password,
+      ...(data.password && {password:await hashPassword(data.password)}),
     },
   });
   return updatedUser;
@@ -100,7 +110,7 @@ const emailsFound=await prisma.users.findMany({
 
 export async function deleteUser(id:number){
   
- const userFound = await getUserById(id);
+  await getUserById(id);
 
   const deletedUser=await prisma.users.delete({
     where:{
@@ -109,3 +119,47 @@ export async function deleteUser(id:number){
   });
   return deletedUser;
 };
+
+type TGoogleUserInput={
+  googleId:string;
+  email:string | undefined;
+  name:string | undefined;
+  avatar:string | undefined;
+}
+
+export async function findOrCreateGoogleUser(data:TGoogleUserInput){
+  const userFound=await prisma.users.findUnique({
+    where:{googleId:data.googleId},
+  });
+  if(userFound){
+    return userFound;
+  }
+
+  if(!data.email){
+    throw new HttpError(400,`no email found in the google account`);
+  }
+
+  // Sign-up does not verify emails, so linking to this account automatically would
+  // let someone register another person's email first and then share their account.
+  const emailFound=await prisma.users.findUnique({
+    where:{email:data.email},
+  });
+  if(emailFound){
+    throw new HttpError(409,`this email is already registered, please login with your password`);
+  }
+
+  // names are unique here but not at google
+  const nameTaken=data.name
+    ? await prisma.users.findUnique({where:{name:data.name}})
+    : null;
+
+  return prisma.users.create({
+    data:{
+      googleId:data.googleId,
+      email:data.email,
+      name:data.name && !nameTaken ? data.name : null,
+      avatar:data.avatar || null,
+      role:"user",
+    },
+  });
+}

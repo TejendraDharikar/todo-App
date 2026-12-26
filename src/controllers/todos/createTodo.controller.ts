@@ -1,13 +1,24 @@
 import { Request,Response } from "express";
+import { z } from "zod";
 import { createTodo } from "../../prisma-models/todo.model";
+import { TaskStatus } from "../../generated/prisma/enums";
+import { validate } from "../../lib/validate";
 
 // import { createTodo } from "../sql-models/todo.model";
 // import { createTodo } from "../models/todo.model";
 
-export const createTodoController=async(req:Request,res:Response)=>{
-const body =req.body;
+const CreateTodoSchema=z.object({
+  title:z.string().min(1).max(191),
+  status:z.enum(TaskStatus).default("pending"),
+  description:z.string().nullish(),
+});
 
-const createdtodo =await createTodo(body);
+export type CreateTodoInput=z.infer<typeof CreateTodoSchema>;
+
+export const createTodoController=async(req:Request,res:Response)=>{
+const body =validate(CreateTodoSchema,req.body);
+
+const createdtodo =await createTodo(req.user!.id,body);
 
 // if(createdtodo.status==='COMPLETED'){
 //  sendEmailNotificationToUser();
@@ -15,6 +26,6 @@ const createdtodo =await createTodo(body);
 
  res.json({
     message: "posting done",
-    data:body,
+    data:createdtodo,
   });
 };

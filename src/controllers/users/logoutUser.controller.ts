@@ -1,30 +1,22 @@
 import { Request,Response } from "express";
 import { prisma } from "../../lib/prisma";
+import { verifyAccessToken } from "../../lib/token";
+import { clearTokenCookies, getAccessToken, getRefreshToken } from "../../lib/session";
 
+// does not need checkAuth: logging out must still work once the access token has expired
 export async function logoutUserController(req:Request,res:Response){
-  const token = req.cookies.token as string;
+  const refreshToken = getRefreshToken(req);
+  const accessToken = getAccessToken(req);
+  const accessPayload = accessToken ? verifyAccessToken(accessToken) : null;
 
-  if(!token){
-    throw new Error(`you are not logged in!!`)
+  if(refreshToken){
+    await prisma.userSession.deleteMany({where:{session_id:refreshToken}});
+  }
+  if(accessPayload){
+    await prisma.userSession.deleteMany({where:{id:accessPayload.sessionId}});
   }
 
-  const userFound =await prisma.userSession.findFirst({
-    where:{
-      session_id:token,
-    },
-  });
-
-  if(!userFound){
-    throw new Error(`you are not logged in!!`) 
-  }
-
-  await prisma.userSession.delete({
-    where:{
-      id:userFound.id,
-    }
-  })
-
-res.clearCookie("token");
+  clearTokenCookies(res);
 
   res.json({
     message:"you are logged out !!",

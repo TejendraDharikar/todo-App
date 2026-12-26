@@ -1,20 +1,16 @@
 import { Request,Response } from "express";
 import { deleteTodo } from "../../prisma-models/todo.model";
+import { parseId } from "../../lib/validate";
 
 // import { deleteTodo } from "../sql-models/todo.model";
 
 export const deleteTodoController=async(req:Request,res:Response)=>{
-  try {
-    const params=req.params;
-const todoId= parseInt(params.todoId as string);
+const todoId= parseId(req.params.todoId);
 
-const deletedtodo= await deleteTodo(todoId);
+const deletedtodo= await deleteTodo(todoId,req.user!.id);
 
 res.json({
   message:"deleted successfully",
   data:deletedtodo
 });
-  } catch (error:any) {
-    res.status(404).json({error:error.message});
-  }
 };

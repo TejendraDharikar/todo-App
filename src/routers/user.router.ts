@@ -21,10 +21,10 @@ app.get('/users',checkAuth,generateAccessControlMiddleware(["super_admin"]),getA
 app.put('/users/:userId',checkAuth,generateAccessControlMiddleware(["user","super_admin","admin"]),updateUserController);
 app.delete('/users/:userId',checkAuth,generateAccessControlMiddleware(["user","super_admin","admin"]),deleteUserController);
 
+// fixed paths must come before /users/:userId, otherwise it matches them first
+app.get('/users/refresh-token',checkRefreshToken,refreshTokenController);
 app.get('/users/@me',checkAuth ,generateAccessControlMiddleware(["user","super_admin","admin"]),getMeUserController);
 app.get('/users/:userId',checkAuth ,generateAccessControlMiddleware(["user","super_admin","admin"]),getUserByIdController);
 
-app.post('/users/logout',checkAuth,logoutUserController);
-
-app.get('/users/refresh-token',checkRefreshToken,refreshTokenController);
+app.post('/users/logout',logoutUserController);
 }
