@@ -12,6 +12,17 @@ npx prisma generate
 npm run dev
 ```
 
+## Tests
+
+```bash
+npm test
+npm run typecheck
+```
+
+The tests use a separate database, which is created if needed and emptied on every run. Its name is
+the one in `DATABASE_URL` plus `_test`. Set `TEST_DATABASE_URL` to use another one; its name must
+also end with `_test`.
+
 ## Routes
 
 | Route | Login needed |

@@ -9,7 +9,10 @@
   "scripts": {
     "dev.http": "tsx  --watch src/main.ts",
     "dev": "tsx --watch src/main.express.ts",
-    "db": "tsx --watch src/lib/mysql.ts"
+    "db": "tsx --watch src/lib/mysql.ts",
+    "typecheck": "tsc --noEmit && tsc -p tests",
+    "pretest": "tsx tests/prepareDb.ts",
+    "test": "tsx --test tests/*.test.ts"
   },
   "devDependencies": {
     "@types/cookie-parser": "^1.4.10",
