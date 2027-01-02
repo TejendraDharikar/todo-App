@@ -72,3 +72,11 @@ test("a google account cannot be used with a password", async () => {
   const res = await new Client().post("/users/login", { name: googleProfile.displayName, password: "whatever" });
   assert.equal(res.status, 401);
 });
+
+test("a google account can add a password without having one already", async () => {
+  const { client, user } = await googleLogin(newProfile());
+  assert.equal((await client.get("/users/@me")).json.data.hasPassword, false);
+  assert.equal((await client.put(`/users/${user.id}`, { password: "new-password" })).status, 200);
+  assert.equal((await client.get("/users/@me")).json.data.hasPassword, true);
+  assert.equal((await new Client().post("/users/login", { name: user.name, password: "new-password" })).status, 200);
+});

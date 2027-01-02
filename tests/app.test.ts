@@ -6,7 +6,7 @@ useServer();
 
 test("public pages load", async () => {
   const client = new Client();
-  for(const path of ["/", "/login", "/sign-up", "/my-todos", "/about-us", "/contact-us"]){
+  for(const path of ["/", "/login", "/sign-up", "/my-todos", "/account", "/about-us", "/contact-us"]){
     const res = await client.get(path);
     assert.equal(res.status, 200, path);
     assert.match(res.headers.get("content-type") ?? "", /html/);
@@ -15,7 +15,7 @@ test("public pages load", async () => {
 
 test("every asset used by the pages exists", async () => {
   const client = new Client();
-  for(const path of ["/", "/login", "/sign-up", "/my-todos"]){
+  for(const path of ["/", "/login", "/sign-up", "/my-todos", "/account"]){
     const { text } = await client.get(path);
     const assets = [...text.matchAll(/(?:href|src)="(\/assets\/[^"]+)"/g)].map((match) => match[1]!);
     assert.ok(assets.length > 0, path);

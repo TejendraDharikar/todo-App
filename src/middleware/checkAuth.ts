@@ -24,6 +24,7 @@ export async function checkAuth(req:Request,res:Response,next:NextFunction){
   }
 
   req.user=userSession.user;
+  res.locals.sessionId=userSession.id;
   next();
 }
 

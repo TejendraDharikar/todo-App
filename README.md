@@ -25,7 +25,7 @@ also end with `_test`.
 
 ## Pages
 
-`/` (home), `/sign-up`, `/login` and `/my-todos`. The files are in `src/pages`, with their CSS and
+`/` (home), `/sign-up`, `/login`, `/my-todos` and `/account`. The files are in `src/pages`, with their CSS and
 browser JavaScript in `src/pages/assets`. There is no build step.
 
 ## API routes
@@ -40,6 +40,8 @@ browser JavaScript in `src/pages/assets`. There is no build step.
 | `GET/POST /todos`, `GET/PATCH/DELETE /todos/:todoId` (your own todos only) | yes |
 | `POST /todos/assign-category`, `DELETE /todos/:todoId/categories/:categoryId` | yes |
 | `GET/POST /categories`, `GET/PUT/DELETE /categories/:categoryId` (your own categories only) | yes |
+
+Changing the password with `PUT /users/:userId` also needs `currentPassword`, and logs out every other device.
 
 Login sets the `accessToken` and `refreshToken` cookies. Clients without cookies can send
 the same values in the `token` and `refreshToken` headers.

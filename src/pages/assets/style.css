@@ -8,6 +8,7 @@
   --accent: light-dark(#1f5fae, #8ab8f2);
   --on-accent: light-dark(#ffffff, #10203a);
   --error: light-dark(#b3261e, #ff9d94);
+  --success: light-dark(#1d6b3a, #86d6a2);
 }
 
 * { box-sizing: border-box; }
@@ -49,7 +50,8 @@ button:disabled { opacity: 0.5; cursor: default; }
 .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .muted, small { color: var(--muted); }
 .error { margin: 0; color: var(--error); }
-.error:empty { display: none; }
+.success { margin: 0; color: var(--success); }
+.error:empty, .success:empty { display: none; }
 #google-login { display: block; margin-top: 1rem; }
 
 .top-bar {
@@ -81,6 +83,12 @@ button:disabled { opacity: 0.5; cursor: default; }
 .tags:empty { display: none; }
 .tags span { padding: 0.05rem 0.5rem; border: 1px solid var(--border); border-radius: 4px; }
 .tags .status { border-color: var(--accent); color: var(--accent); }
+
+.account section { max-width: 24rem; margin-top: 2.5rem; }
+.account h2 { margin-bottom: 1rem; }
+.wrap { overflow-wrap: anywhere; }
+.danger { border-color: var(--error); color: var(--error); }
+.danger:hover { border-color: var(--error); background: var(--background); }
 
 .pages { display: flex; align-items: center; justify-content: center; gap: 1rem; }
 .categories { margin-top: 2.5rem; }

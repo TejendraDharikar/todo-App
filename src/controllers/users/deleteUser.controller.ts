@@ -1,5 +1,6 @@
 import { Request,Response } from "express";
 import { deleteUser } from "../../prisma-models/user.model";
+import { clearTokenCookies } from "../../lib/session";
 
 export const deleteUserController = async (req: Request, res: Response) => {
  const paramsUserId = parseInt(req.params.userId as string);
@@ -20,6 +21,7 @@ message:`you can only delete your user detail`
   };
 
  const deletedUser = await deleteUser(userId);
+ clearTokenCookies(res);
 
    res.status(200).json({
     message: "User deleted successfully",

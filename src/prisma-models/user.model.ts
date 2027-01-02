@@ -78,7 +78,16 @@ export async function getUserById(id:number){
   return user;
 };
 
-export async function updateUser(id:number,data:TUpdateUserSchema){
+export async function getPasswordHash(id:number){
+  const user=await prisma.users.findUnique({
+    where:{id:id},
+    select:{password:true},
+  });
+  return user?.password ?? null;
+}
+
+// sessionId is the session making the change, which stays logged in
+export async function updateUser(id:number,sessionId:number,data:TUpdateUserSchema){
  const userFound= await getUserById(id);
 
 const otherUser=await prisma.users.findFirst({
@@ -95,6 +104,14 @@ const otherUser=await prisma.users.findFirst({
   throw new HttpError(409,`email or name already exists, use a different one`)
  };
 
+ if(data.password){
+  // accounts created with google have no password yet, so there is nothing to check
+  const currentHash=await getPasswordHash(id);
+  if(currentHash && !(await comparePassword(currentHash,data.currentPassword ?? ""))){
+    throw new HttpError(403,`your current password is incorrect`);
+  }
+ }
+
   const updatedUser=await prisma.users.update({
     where:{
       id:id
@@ -105,6 +122,13 @@ const otherUser=await prisma.users.findFirst({
       ...(data.password && {password:await hashPassword(data.password)}),
     },
   });
+
+  if(data.password){
+    // log out everywhere else, in case someone knew the old password
+    await prisma.userSession.deleteMany({
+      where:{user_id:id,id:{not:sessionId}},
+    });
+  }
   return updatedUser;
 };
 

@@ -28,7 +28,7 @@ test("users cannot view, change or delete each other", async () => {
 
 test("a changed password is stored hashed and works for login", async () => {
   const { client, details, id } = await loggedInUser();
-  const res = await client.put(`/users/${id}`, { password: "second-password" });
+  const res = await client.put(`/users/${id}`, { password: "second-password", currentPassword: details.password });
   assert.equal(res.status, 200);
   assert.equal("password" in res.json.data, false);
 
@@ -38,6 +38,42 @@ test("a changed password is stored hashed and works for login", async () => {
   const login = (password:string) => new Client().post("/users/login", { name: details.name, password });
   assert.equal((await login("second-password")).status, 200);
   assert.equal((await login(details.password)).status, 401);
+});
+
+test("changing the password needs the current one", async () => {
+  const { client, details, id } = await loggedInUser();
+  assert.equal((await client.put(`/users/${id}`, { password: "second-password" })).status, 403);
+  assert.equal((await client.put(`/users/${id}`, { password: "second-password", currentPassword: "wrong" })).status, 403);
+
+  const login = await new Client().post("/users/login", { name: details.name, password: details.password });
+  assert.equal(login.status, 200);
+});
+
+test("changing the password logs out other devices only", async () => {
+  const { client, details, id } = await loggedInUser();
+  const otherDevice = new Client();
+  await otherDevice.post("/users/login", { name: details.name, password: details.password });
+
+  // other changes leave them logged in
+  await client.put(`/users/${id}`, { email: newUserDetails().email });
+  assert.equal((await otherDevice.get("/users/@me")).status, 200);
+
+  await client.put(`/users/${id}`, { password: "second-password", currentPassword: details.password });
+  assert.equal((await client.get("/users/@me")).status, 200);
+  assert.equal((await otherDevice.get("/users/@me")).status, 401);
+  assert.equal((await otherDevice.get("/users/refresh-token")).status, 401);
+});
+
+test("invalid details are reported field by field", async () => {
+  const { client, id } = await loggedInUser();
+  const responses = [
+    await client.put(`/users/${id}`, { email: "nope" }),
+    await new Client().post("/users/sign-up", { ...newUserDetails(), email: "nope" }),
+  ];
+  for(const res of responses){
+    assert.equal(res.status, 400);
+    assert.deepEqual(res.json.errors.map((issue:any) => issue.path), [["email"]]);
+  }
 });
 
 test("email can be changed, but not to one already in use", async () => {
@@ -57,6 +93,7 @@ test("deleting a user also removes their sessions, todos and categories", async 
   await client.post("/categories", { title: "left behind?" });
 
   assert.equal((await client.delete(`/users/${id}`)).status, 200);
+  assert.equal(client.cookies.size, 0);
   assert.equal(await prisma.userSession.count({ where: { user_id: id } }), 0);
   assert.equal(await prisma.tasks.count({ where: { user_id: id } }), 0);
   assert.equal(await prisma.categories.count({ where: { user_id: id } }), 0);

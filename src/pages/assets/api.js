@@ -54,6 +54,11 @@ export async function api(method, path, body) {
   return res.json;
 }
 
+export async function logOut() {
+  await publicApi("POST", "/users/logout");
+  location.replace("/login");
+}
+
 // Runs an action when a form is submitted, blocking double submits and showing errors
 export function onSubmit(form, messageElement, action) {
   form.addEventListener("submit", async (event) => {

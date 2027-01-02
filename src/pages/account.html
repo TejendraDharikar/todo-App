@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Account - Todo App</title>
+  <link rel="icon" href="/assets/icon.svg">
+  <link rel="stylesheet" href="/assets/style.css">
+  <script type="module" src="/assets/account.js"></script>
+</head>
+<body>
+  <header class="top-bar">
+    <strong>Todo App</strong>
+    <span id="user-name"></span>
+    <a href="/my-todos">My todos</a>
+    <button id="logout" type="button">Log out</button>
+  </header>
+
+  <main class="account">
+    <h1>Account</h1>
+    <p id="message" class="error" role="alert"></p>
+
+    <div id="settings" hidden>
+      <section aria-labelledby="details-heading">
+        <h2 id="details-heading">Your details</h2>
+        <form id="details-form" method="post" class="stack">
+          <label>Name
+            <input name="name" autocomplete="username" required minlength="2" maxlength="50">
+            <small>You log in with this name.</small>
+          </label>
+          <label>Email
+            <input name="email" type="email" autocomplete="email" required>
+          </label>
+          <p class="error" role="alert"></p>
+          <p class="success" role="status"></p>
+          <div><button class="primary">Save details</button></div>
+        </form>
+      </section>
+
+      <section aria-labelledby="password-heading">
+        <h2 id="password-heading">Change password</h2>
+        <form id="password-form" method="post" class="stack">
+          <!-- tells password managers which account this is -->
+          <input name="username" autocomplete="username" aria-label="Name" readonly hidden>
+          <label id="current-password">Current password
+            <input name="currentPassword" type="password" autocomplete="current-password" required>
+          </label>
+          <label>New password
+            <input name="password" type="password" autocomplete="new-password" required minlength="6" maxlength="70">
+            <small>At least 6 characters. You will be logged out on your other devices.</small>
+          </label>
+          <label>Repeat new password
+            <input name="repeat" type="password" autocomplete="new-password" required>
+          </label>
+          <p class="error" role="alert"></p>
+          <p class="success" role="status"></p>
+          <div><button class="primary">Save password</button></div>
+        </form>
+      </section>
+
+      <section aria-labelledby="delete-heading">
+        <h2 id="delete-heading">Delete account</h2>
+        <form id="delete-form" method="post" class="stack">
+          <label><span class="wrap">Type <strong id="delete-name"></strong> to delete your account</span>
+            <input name="confirmation" autocomplete="off" required>
+            <small>This also deletes all your todos and categories. It cannot be undone.</small>
+          </label>
+          <p class="error" role="alert"></p>
+          <div><button class="danger">Delete my account</button></div>
+        </form>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,4 +1,4 @@
-import { api, onSubmit } from "./api.js";
+import { api, logOut, onSubmit } from "./api.js";
 
 const $ = (selector) => document.querySelector(selector);
 const message = $("#message");
@@ -193,10 +193,7 @@ onSubmit($("#category-form"), message, async ({ title }) => {
 
 // ---- start
 
-$("#logout").onclick = () => run(async () => {
-  await api("POST", "/users/logout");
-  location.replace("/login");
-});
+$("#logout").onclick = () => run(logOut);
 
 run(async () => {
   const { data } = await api("GET", "/users/@me");

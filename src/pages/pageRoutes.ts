@@ -22,6 +22,7 @@ router.get('/',(req,res)=>sendPage(res,'index.html'));
 router.get('/login',(req,res)=>sendPage(res,'login.html'));
 router.get('/sign-up',(req,res)=>sendPage(res,'sign-up.html'));
 router.get('/my-todos',(req,res)=>sendPage(res,'my-todos.html'));
+router.get('/account',(req,res)=>sendPage(res,'account.html'));
 router.get('/contact-us',(req,res)=>sendPage(res,'contact.html'));
 router.get('/about-us',(req,res)=>sendPage(res,'about.html'));
 
