@@ -43,6 +43,10 @@ browser JavaScript in `src/pages/assets`. There is no build step.
 
 Changing the password with `PUT /users/:userId` also needs `currentPassword`, and logs out every other device.
 
+After 20 failed logins from one address, or 10 wrong current passwords for one account, further
+attempts get a `429` until 15 minutes after the first one. Behind a proxy, set `TRUST_PROXY_HOPS`
+(see `.env.example`) so that visitors are counted separately.
+
 Login sets the `accessToken` and `refreshToken` cookies. Clients without cookies can send
 the same values in the `token` and `refreshToken` headers.
 

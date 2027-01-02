@@ -10,6 +10,8 @@ const ENV_Schema = z.object({
   NODE_ENV: z.string().default("development"),
   PORT: z.coerce.number().int().default(4000),
   DATABASE_URL: z.string(),
+  // how many proxies (nginx, a hosting platform...) requests pass through
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).default(0),
 
   JWT_SECRET: z.string().default("key"),
   JWT_EXPIRTATION_TIME_IN_SECONDS: z.coerce.number().default(60),

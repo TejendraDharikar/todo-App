@@ -8,9 +8,12 @@ import { authRouter } from './googleAuth/authRouter.js';
 import { passportConfig } from './googleAuth/config.js';
 import pageRoutes from './pages/pageRoutes';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
+import { ENV } from './lib/env';
 
 
 export const app = express();
+// makes req.ip the visitor's address instead of the proxy's
+app.set('trust proxy',ENV.TRUST_PROXY_HOPS);
 app.use(express.json());
 app.use(cookieParser());
 

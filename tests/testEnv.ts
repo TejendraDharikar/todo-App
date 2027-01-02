@@ -28,6 +28,7 @@ process.env.DATABASE_URL = testUrl;
 process.env.NODE_ENV = "test";
 process.env.JWT_SECRET = "test-jwt-secret";
 process.env.SESSION_SECRET = "test-session-secret";
-// a test file can set these before importing this one
+// a test file can set the TEST_ values before importing this one
+process.env.TRUST_PROXY_HOPS = process.env.TEST_TRUST_PROXY_HOPS ?? "0";
 process.env.GOOGLE_CLIENT_ID = process.env.TEST_GOOGLE_CLIENT_ID ?? "";
 process.env.GOOGLE_CLIENT_SECRET = process.env.TEST_GOOGLE_CLIENT_ID ? "test-secret" : "";
