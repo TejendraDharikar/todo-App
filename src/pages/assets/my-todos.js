@@ -126,7 +126,7 @@ $("#next").onclick = () => { page++; run(loadTodos); };
 // ---- edit dialog
 
 async function openEditor(todo) {
-  await loadCategories(); // someone else may have changed them
+  await loadCategories(); // they may have changed in another tab
   editing = todo;
   editForm.elements.title.value = todo.title;
   editForm.elements.description.value = todo.description ?? "";
@@ -178,7 +178,7 @@ async function loadCategories() {
         await Promise.all([loadCategories(), loadTodos()]);
       })),
       button("Delete", `Delete ${category.title}`, () => run(async () => {
-        if (!confirm(`Delete "${category.title}"? It will be removed from everyone's todos.`)) return;
+        if (!confirm(`Delete "${category.title}"? It will be removed from your todos.`)) return;
         await api("DELETE", `/categories/${category.id}`);
         await Promise.all([loadCategories(), loadTodos()]);
       })),

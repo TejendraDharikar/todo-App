@@ -5,7 +5,7 @@ import { parseId } from "../../lib/validate";
 export async function deleteCategoryController(req:Request,res:Response){
     const params=req.params;
     const categoryId= parseId(params.categoryId);  
-    const deletedCategory= await deleteCategory(categoryId);
+    const deletedCategory= await deleteCategory(categoryId,req.user!.id);
 
     res.json({
       message:"category deleted successfully",

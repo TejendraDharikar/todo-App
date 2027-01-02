@@ -14,7 +14,7 @@ export type CreateCategoryInput=z.infer<typeof CreateCategorySchema>;
 export async function createCategoryController(req:Request,res:Response){
 const body = validate(CreateCategorySchema,req.body);
 
-const createdCategory=await createCategory(body);
+const createdCategory=await createCategory(req.user!.id,body);
 
 res.json({
   data:createdCategory,

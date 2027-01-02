@@ -22,6 +22,20 @@ test("categories can be created, listed, changed and deleted", async () => {
   assert.equal((await client.get(path)).status, 404);
 });
 
+test("users cannot reach each other's categories", async () => {
+  const owner = await loggedInUser();
+  const other = await loggedInUser();
+  const { id } = (await owner.client.post("/categories", { title: "private" })).json.data;
+  const todo = (await other.client.post("/todos", { title: "task" })).json.data;
+
+  assert.equal((await other.client.get("/categories")).json.data.length, 0);
+  assert.equal((await other.client.get(`/categories/${id}`)).status, 404);
+  assert.equal((await other.client.put(`/categories/${id}`, { title: "hacked" })).status, 404);
+  assert.equal((await other.client.delete(`/categories/${id}`)).status, 404);
+  assert.equal((await other.client.post("/todos/assign-category", { task_id: todo.id, category_id: id })).status, 404);
+  assert.equal((await owner.client.get(`/categories/${id}`)).json.data.title, "private");
+});
+
 test("a category needs a title", async () => {
   const { client } = await loggedInUser();
   assert.equal((await client.post("/categories", { description: "no title" })).status, 400);

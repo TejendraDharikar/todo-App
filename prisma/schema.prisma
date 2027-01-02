@@ -52,6 +52,7 @@ model users {
   role Roles @default(user)
 
   tasks        tasks[]
+  categories   categories[]
   userSessions UserSession[]
 }
 
@@ -68,6 +69,9 @@ model categories {
   description     String?
   created_at      DateTime           @default(now())
   updated_at      DateTime           @updatedAt
+
+  user_id         Int
+  user            users              @relation(fields: [user_id], references: [id], onDelete: Cascade)
   tasksCategories tasks_categories[]
 }
 

@@ -51,12 +51,14 @@ test("email can be changed, but not to one already in use", async () => {
   assert.equal((await second.client.put(`/users/${second.id}`, { email })).status, 409);
 });
 
-test("deleting a user also removes their sessions and todos", async () => {
+test("deleting a user also removes their sessions, todos and categories", async () => {
   const { client, id } = await loggedInUser();
   await client.post("/todos", { title: "left behind?" });
+  await client.post("/categories", { title: "left behind?" });
 
   assert.equal((await client.delete(`/users/${id}`)).status, 200);
   assert.equal(await prisma.userSession.count({ where: { user_id: id } }), 0);
   assert.equal(await prisma.tasks.count({ where: { user_id: id } }), 0);
+  assert.equal(await prisma.categories.count({ where: { user_id: id } }), 0);
   assert.equal((await client.get("/users/@me")).status, 401);
 });

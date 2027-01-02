@@ -15,7 +15,7 @@ export const updateCategoryController=async(req:Request,res:Response)=>{
     const params=req.params;
 const categoryId=parseId(params.categoryId);
 const body=validate(UpdateCategorySchema,req.body);
-const updatedCategory= await updateCategory(categoryId,body);
+const updatedCategory= await updateCategory(categoryId,req.user!.id,body);
 
 res.json({
   message:"category updated successfully",

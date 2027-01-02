@@ -136,7 +136,7 @@ export async function deleteTodo(id:number,userId:number){
 
 export async function assignCategoryToTask(userId:number,data:AssignCategoryToTaskInput){
   await getTodoById(data.task_id,userId);
-  await getCategoryById(data.category_id);
+  await getCategoryById(data.category_id,userId);
 
   const assigned =await prisma.tasks_categories.create({
     data:data,

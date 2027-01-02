@@ -6,7 +6,7 @@ export async function getCategoryByIdController(req:Request,res:Response){
 
 const categoryId=parseId(req.params.categoryId);
 
-const category=await getCategoryById(categoryId)
+const category=await getCategoryById(categoryId,req.user!.id)
 res.json({
   data:category,
   message:"category fetched!",

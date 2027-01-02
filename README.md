@@ -39,7 +39,7 @@ browser JavaScript in `src/pages/assets`. There is no build step.
 | `GET /users` | `super_admin` |
 | `GET/POST /todos`, `GET/PATCH/DELETE /todos/:todoId` (your own todos only) | yes |
 | `POST /todos/assign-category`, `DELETE /todos/:todoId/categories/:categoryId` | yes |
-| `GET/POST /categories`, `GET/PUT/DELETE /categories/:categoryId` | yes |
+| `GET/POST /categories`, `GET/PUT/DELETE /categories/:categoryId` (your own categories only) | yes |
 
 Login sets the `accessToken` and `refreshToken` cookies. Clients without cookies can send
 the same values in the `token` and `refreshToken` headers.
