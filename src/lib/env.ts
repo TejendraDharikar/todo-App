@@ -14,10 +14,10 @@ const ENV_Schema = z.object({
   TRUST_PROXY_HOPS: z.coerce.number().int().min(0).default(0),
 
   JWT_SECRET: z.string().default("key"),
-  JWT_EXPIRTATION_TIME_IN_SECONDS: z.coerce.number().default(60),
-  JWT_TOKEN_COOKIE_AGE_IN_SECONDS: z.coerce.number().default(60),
-  REFRESH_TOKEN_EXPIRATION_TIME_IN_SECONDS: z.coerce.number().default(120),
-  REFRESH_TOKEN_COOKIE_AGE_IN_SECONDS: z.coerce.number().default(120),
+  JWT_EXPIRTATION_TIME_IN_SECONDS: z.coerce.number().default(900),
+  JWT_TOKEN_COOKIE_AGE_IN_SECONDS: z.coerce.number().default(900),
+  REFRESH_TOKEN_EXPIRATION_TIME_IN_SECONDS: z.coerce.number().default(604800),
+  REFRESH_TOKEN_COOKIE_AGE_IN_SECONDS: z.coerce.number().default(604800),
   SESSION_SECRET: z.string().default("supersecret"),
 
   GOOGLE_CLIENT_ID: z.string().optional(),

@@ -1,4 +1,3 @@
-import './express.d.ts';
 import express from "express";
 import { todoRouters } from "./routers/todo.routers";
 import { createCategoryRouter } from "./routers/category.router";

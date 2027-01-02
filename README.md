@@ -12,6 +12,26 @@ npx prisma generate
 npm run dev
 ```
 
+## Production
+
+```bash
+npm ci --include=dev # the build needs the development packages
+npm run build        # compiles to dist
+npm run migrate      # creates or updates the tables
+npm start
+```
+
+Set these on the host, or in `.env`:
+
+- `DATABASE_URL`, `JWT_SECRET` and `SESSION_SECRET`. It will not start without them. Make a secret
+  with `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`.
+- `TRUST_PROXY_HOPS`, usually `1`. See `.env.example`.
+- `PORT`, if the host does not set it.
+
+`npm start` uses `NODE_ENV=production`, where the login cookies only work over HTTPS (browsers
+make an exception for `localhost`). Run it from the project folder and keep `src/pages` there,
+because the pages are read from it.
+
 ## Tests
 
 ```bash

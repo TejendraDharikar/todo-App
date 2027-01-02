@@ -6,9 +6,15 @@
   "author": "Tejendra",
   "type": "commonjs",
   "main": "index.js",
+  "engines": {
+    "node": "^20.19 || ^22.12 || >=24.0"
+  },
   "scripts": {
     "dev.http": "tsx  --watch src/main.ts",
     "dev": "tsx --watch src/main.express.ts",
+    "build": "prisma generate && tsc",
+    "migrate": "prisma migrate deploy",
+    "start": "node dist/production.js",
     "db": "tsx --watch src/lib/mysql.ts",
     "typecheck": "tsc --noEmit && tsc -p tests",
     "pretest": "tsx tests/prepareDb.ts",
@@ -23,7 +29,6 @@
     "@types/passport": "^1.0.17",
     "@types/passport-google-oauth20": "^2.0.17",
     "@types/pg": "^8.15.6",
-    "dotenv": "^17.2.3",
     "prisma": "^7.2.0",
     "tsx": "^4.23.13",
     "typescript": "^5.9.3"
@@ -35,6 +40,7 @@
     "@prisma/client": "^7.2.0",
     "bcryptjs": "^3.0.3",
     "cookie-parser": "^1.4.7",
+    "dotenv": "^17.4.2",
     "effect": "^3.19.12",
     "express": "^5.1.0",
     "express-rate-limit": "^8.7.6",
