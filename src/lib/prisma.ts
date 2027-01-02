@@ -11,6 +11,10 @@ const adapter = new PrismaMariaDb({
   host:dbUrl.hostname,
   database:dbUrl.pathname.slice(1),
   connectionLimit: 5,
+  // the driver allows 1 second by default, too little for a hosted database that was asleep
+  connectTimeout: 5_000,
+  // same setting that the prisma command line reads from the url
+  ssl: dbUrl.searchParams.get("sslaccept")==="strict",
   // MySQL 8 needs this to log in over a connection without TLS
   allowPublicKeyRetrieval: true,
 })

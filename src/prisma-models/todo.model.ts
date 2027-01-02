@@ -67,7 +67,8 @@ const totalTasks = await prisma.tasks.count({
     where:tempWhereInput,
     take:pagination.perPage,
     skip:(pagination.page-1)*pagination.perPage,
-    orderBy:{id:"desc"},
+    // not only by id: TiDB can give a newer todo a lower id
+    orderBy:[{created_at:"desc"},{id:"desc"}],
     include:{
       user:{
         select:{

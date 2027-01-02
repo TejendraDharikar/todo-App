@@ -32,6 +32,29 @@ Set these on the host, or in `.env`:
 make an exception for `localhost`). Run it from the project folder and keep `src/pages` there,
 because the pages are read from it.
 
+### Deploy for free
+
+This uses [Render](https://render.com) for the app and [TiDB Cloud](https://tidbcloud.com), which works
+like MySQL, for the database. `render.yaml` holds the Render settings.
+
+1. On TiDB Cloud, create a **Starter** instance. Choose MySQL, not PostgreSQL, and the Singapore region.
+2. Open its **Connect** window, generate a password, and put the values into this address:
+
+   ```
+   mysql://USER:PASSWORD@HOST:4000/todo_app?sslaccept=strict
+   ```
+
+   The setup creates the `todo_app` database. Keep `?sslaccept=strict`, which encrypts the connection.
+3. On Render, choose **New > Blueprint**, connect this repository, and paste the address when it asks
+   for `DATABASE_URL`. Render makes the other secrets itself.
+4. Open the `onrender.com` address it gives you and create an account.
+
+Every push to `main` is then deployed, including changes to the tables. On the free plan the app
+sleeps after 15 minutes without visitors, and the next visit takes about a minute.
+
+For Google login, add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` under **Environment** on Render, and
+register `https://YOUR-APP.onrender.com/auth/google/callback` as the redirect URI at Google.
+
 ## Tests
 
 ```bash

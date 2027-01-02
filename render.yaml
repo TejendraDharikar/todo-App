@@ -1,0 +1,25 @@
+# Sets up the app on Render (https://render.com). See "Deploy for free" in README.md.
+services:
+  - type: web
+    name: todo-app
+    runtime: node
+    plan: free
+    # keep this close to the database
+    region: singapore
+    branch: main
+    # the free plan has no separate step for migrations, so they run with the build
+    buildCommand: npm ci --include=dev && npm run build && npm run migrate
+    startCommand: npm start
+    healthCheckPath: /login
+    envVars:
+      - key: NODE_VERSION
+        value: 22.23.3
+      # Render asks for this one when you create the service
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: TRUST_PROXY_HOPS
+        value: "1"
