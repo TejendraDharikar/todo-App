@@ -27,39 +27,41 @@ async function googleLogin(googleProfile:any, forgedState?:string){
   assert.equal(location.host, "accounts.google.com");
   const state = forgedState ?? location.searchParams.get("state")!;
   const res = await client.get(`/auth/google/callback?code=x&state=${encodeURIComponent(state)}`);
-  return { client, res };
+  const user = (await client.get("/users/@me")).json.data?.user;
+  return { client, res, user };
 }
 
 test("google login creates one account and a working session", async () => {
   const googleProfile = newProfile();
   const first = await googleLogin(googleProfile);
-  assert.equal(first.res.status, 200, first.res.text);
+  assert.equal(first.res.headers.get("location"), "/my-todos", first.res.text);
   assert.equal((await first.client.post("/todos", { title: "from google" })).status, 200);
 
   const second = await googleLogin(googleProfile);
-  assert.equal(second.res.json.data.id, first.res.json.data.id);
+  assert.equal(second.user.id, first.user.id);
 });
 
 test("a google name that is already taken does not block login", async () => {
   const googleProfile = newProfile();
   await googleLogin(googleProfile);
-  const { res } = await googleLogin({ ...newProfile(), displayName: googleProfile.displayName });
-  assert.equal(res.status, 200, res.text);
-  assert.equal(res.json.data.name, null);
+  const { res, user } = await googleLogin({ ...newProfile(), displayName: googleProfile.displayName });
+  assert.equal(res.headers.get("location"), "/my-todos", res.text);
+  assert.equal(user.name, null);
 });
 
 test("google login does not take over an existing password account", async () => {
   const { details } = await loggedInUser();
   const { client, res } = await googleLogin({ ...newProfile(), emails: [{ value: details.email }] });
-  assert.equal(res.status, 409);
+  assert.equal(res.headers.get("location"), "/login?error=email-registered");
   assert.equal(client.cookies.has("accessToken"), false);
 });
 
 test("a forged state or a cancelled login is rejected", async () => {
   const { client, res } = await googleLogin(newProfile(), "forged");
-  assert.equal(res.status, 403);
+  assert.equal(res.headers.get("location"), "/login?error=google");
   assert.equal(client.cookies.has("accessToken"), false);
-  assert.equal((await new Client().get("/auth/google/callback?error=access_denied")).status, 401);
+  const cancelled = await new Client().get("/auth/google/callback?error=access_denied");
+  assert.equal(cancelled.headers.get("location"), "/login?error=google");
 });
 
 test("a google account cannot be used with a password", async () => {

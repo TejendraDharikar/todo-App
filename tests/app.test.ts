@@ -6,11 +6,22 @@ useServer();
 
 test("public pages load", async () => {
   const client = new Client();
-  assert.equal((await client.get("/")).status, 200);
-  for(const path of ["/about-us", "/contact-us"]){
+  for(const path of ["/", "/login", "/sign-up", "/my-todos", "/about-us", "/contact-us"]){
     const res = await client.get(path);
     assert.equal(res.status, 200, path);
     assert.match(res.headers.get("content-type") ?? "", /html/);
+  }
+});
+
+test("every asset used by the pages exists", async () => {
+  const client = new Client();
+  for(const path of ["/", "/login", "/sign-up", "/my-todos"]){
+    const { text } = await client.get(path);
+    const assets = [...text.matchAll(/(?:href|src)="(\/assets\/[^"]+)"/g)].map((match) => match[1]!);
+    assert.ok(assets.length > 0, path);
+    for(const asset of assets){
+      assert.equal((await client.get(asset)).status, 200, asset);
+    }
   }
 });
 
@@ -21,5 +32,7 @@ test("unknown routes return a json 404", async () => {
 });
 
 test("google login reports when it is not configured", async () => {
-  assert.equal((await new Client().get("/auth/google")).status, 503);
+  const client = new Client();
+  assert.equal((await client.get("/auth/google")).status, 503);
+  assert.equal((await client.get("/auth/google/status")).json.enabled, false);
 });

@@ -41,4 +41,11 @@ test("a category can be assigned once, and only to your own todo", async () => {
 
   const saved = (await owner.client.get(`/todos/${todo.id}`)).json.data;
   assert.equal(saved.tasksCategories[0].category.title, "home");
+
+  const path = `/todos/${todo.id}/categories/${category.id}`;
+  assert.equal((await other.client.delete(path)).status, 404);
+  assert.equal((await owner.client.delete(path)).status, 200);
+  assert.equal((await owner.client.delete(path)).status, 404);
+  assert.equal((await owner.client.get(`/todos/${todo.id}`)).json.data.tasksCategories.length, 0);
+  assert.equal((await owner.client.get(`/categories/${category.id}`)).status, 200);
 });

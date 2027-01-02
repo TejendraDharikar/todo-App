@@ -67,7 +67,7 @@ const totalTasks = await prisma.tasks.count({
     where:tempWhereInput,
     take:pagination.perPage,
     skip:(pagination.page-1)*pagination.perPage,
-    orderBy:{id:"asc"},
+    orderBy:{id:"desc"},
     include:{
       user:{
         select:{
@@ -146,4 +146,18 @@ export async function assignCategoryToTask(userId:number,data:AssignCategoryToTa
     },
   });
   return assigned;
+};
+
+export async function removeCategoryFromTask(userId:number,taskId:number,categoryId:number){
+  await getTodoById(taskId,userId);
+
+  const removed =await prisma.tasks_categories.deleteMany({
+    where:{
+      task_id:taskId,
+      category_id:categoryId,
+    },
+  });
+  if(removed.count===0){
+    throw new HttpError(404,`task with id-${taskId} does not have category with id-${categoryId}`);
+  }
 };

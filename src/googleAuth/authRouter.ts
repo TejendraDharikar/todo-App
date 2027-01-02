@@ -12,6 +12,11 @@ function checkGoogleLoginEnabled(req:Request,res:Response,next:NextFunction){
 }
 
 export function authRouter(app:Application) {
+  // lets the login page hide its google button
+app.get("/auth/google/status", (req, res) => {
+  res.json({ enabled:isGoogleLoginEnabled });
+});
+
   // Step 1: Redirect to Google
 app.get("/auth/google",
   checkGoogleLoginEnabled,
@@ -26,14 +31,19 @@ app.get("/auth/google",
 // Step 2: Google redirects back here
 app.get("/auth/google/callback",
   checkGoogleLoginEnabled,
-  passport.authenticate("google", { session:false }),
-  async (req, res) => {
+  passport.authenticate("google", { session:false, failureRedirect:"/login?error=google" }),
+  async (req:Request, res:Response) => {
     // Successful authentication
-    const tokens = await startSession(res,req.user!.id);
-    res.json({
-      message:"logged in !!",
-      data:{ ...req.user, token:tokens },
-    });
+    await startSession(res,req.user!.id);
+    res.redirect("/my-todos");
+  },
+  // the browser is on this url, so send it to a page instead of showing json
+  (err:unknown,req:Request,res:Response,next:NextFunction) => {
+    if(err instanceof HttpError && err.status===409){
+      return res.redirect("/login?error=email-registered");
+    }
+    console.error(err);
+    res.redirect("/login?error=google");
   }
 );
 

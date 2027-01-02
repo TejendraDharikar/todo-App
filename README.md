@@ -1,6 +1,6 @@
 # Todo App
 
-Express + Prisma (MySQL) API with password login and Google login.
+Express + Prisma (MySQL) todo app with plain HTML pages, password login and Google login.
 
 ## Setup
 
@@ -23,7 +23,12 @@ The tests use a separate database, which is created if needed and emptied on eve
 the one in `DATABASE_URL` plus `_test`. Set `TEST_DATABASE_URL` to use another one; its name must
 also end with `_test`.
 
-## Routes
+## Pages
+
+`/` (home), `/sign-up`, `/login` and `/my-todos`. The files are in `src/pages`, with their CSS and
+browser JavaScript in `src/pages/assets`. There is no build step.
+
+## API routes
 
 | Route | Login needed |
 | --- | --- |
@@ -33,7 +38,7 @@ also end with `_test`.
 | `GET /users/@me`, `GET/PUT/DELETE /users/:userId` (your own user only) | yes |
 | `GET /users` | `super_admin` |
 | `GET/POST /todos`, `GET/PATCH/DELETE /todos/:todoId` (your own todos only) | yes |
-| `POST /todos/assign-category` | yes |
+| `POST /todos/assign-category`, `DELETE /todos/:todoId/categories/:categoryId` | yes |
 | `GET/POST /categories`, `GET/PUT/DELETE /categories/:categoryId` | yes |
 
 Login sets the `accessToken` and `refreshToken` cookies. Clients without cookies can send

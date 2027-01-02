@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log in - Todo App</title>
+  <link rel="icon" href="/assets/icon.svg">
+  <link rel="stylesheet" href="/assets/style.css">
+  <script type="module" src="/assets/login.js"></script>
+</head>
+<body>
+  <main class="narrow">
+    <h1>Log in</h1>
+    <!-- method="post" keeps the password out of the url if the script fails to load -->
+    <form id="login-form" method="post" class="stack">
+      <label>Name
+        <input name="name" autocomplete="username" required minlength="2" maxlength="50" autofocus>
+      </label>
+      <label>Password
+        <input name="password" type="password" autocomplete="current-password" required minlength="6">
+      </label>
+      <p id="message" class="error" role="alert"></p>
+      <button class="primary">Log in</button>
+    </form>
+    <a id="google-login" class="button" href="/auth/google" hidden>Log in with Google</a>
+    <p>No account yet? <a href="/sign-up">Create one</a></p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My todos - Todo App</title>
+  <link rel="icon" href="/assets/icon.svg">
+  <link rel="stylesheet" href="/assets/style.css">
+  <script type="module" src="/assets/my-todos.js"></script>
+</head>
+<body>
+  <header class="top-bar">
+    <strong>Todo App</strong>
+    <span id="user-name"></span>
+    <button id="logout" type="button">Log out</button>
+  </header>
+
+  <main>
+    <h1>My todos</h1>
+
+    <form id="add-form" class="add-form">
+      <input name="title" aria-label="New todo" placeholder="What needs doing?" required maxlength="191">
+      <button class="primary">Add todo</button>
+    </form>
+
+    <div class="filters">
+      <label>Show
+        <select id="status-filter">
+          <option value="">All</option>
+          <option value="pending">Pending</option>
+          <option value="in_progress">In progress</option>
+          <option value="completed">Completed</option>
+        </select>
+      </label>
+      <label>Search
+        <input id="search" type="search" placeholder="Title">
+      </label>
+    </div>
+
+    <p id="message" class="error" role="alert"></p>
+    <ul id="todo-list" class="list"></ul>
+    <p id="empty" class="muted" hidden></p>
+
+    <nav id="pages" class="pages" aria-label="Pages" hidden>
+      <button id="previous" type="button">Previous</button>
+      <span id="page-info" aria-live="polite"></span>
+      <button id="next" type="button">Next</button>
+    </nav>
+
+    <details class="categories">
+      <summary>Categories</summary>
+      <p class="muted">Categories are shared, so changes here affect everyone.</p>
+      <form id="category-form" class="add-form">
+        <input name="title" aria-label="New category" placeholder="New category" required maxlength="191">
+        <button>Add category</button>
+      </form>
+      <ul id="category-list" class="list"></ul>
+    </details>
+  </main>
+
+  <dialog id="edit-dialog" aria-labelledby="edit-heading">
+    <form id="edit-form" class="stack">
+      <h2 id="edit-heading">Edit todo</h2>
+      <label>Title
+        <input name="title" required maxlength="191">
+      </label>
+      <label>Description
+        <textarea name="description" rows="4"></textarea>
+      </label>
+      <label>Status
+        <select name="status">
+          <option value="pending">Pending</option>
+          <option value="in_progress">In progress</option>
+          <option value="completed">Completed</option>
+        </select>
+      </label>
+      <fieldset>
+        <legend>Categories</legend>
+        <div id="edit-categories"></div>
+      </fieldset>
+      <p id="edit-message" class="error" role="alert"></p>
+      <div class="actions">
+        <button class="primary">Save</button>
+        <button id="edit-cancel" type="button">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

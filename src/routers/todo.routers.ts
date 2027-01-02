@@ -5,6 +5,7 @@ import { getAllTodosController } from "../controllers/todos/getAllTodos.controll
 import { getTodoByIdController } from "../controllers/todos/getTodoById.controller";
 import { updateTodoController } from "../controllers/todos/updateTodo.controller";
 import { assignCategoryToTaskController } from "../controllers/todos/assignCategoryToTask.controller";
+import { removeCategoryFromTaskController } from "../controllers/todos/removeCategoryFromTask.controller";
 import { checkAuth } from "../middleware/checkAuth";
 
 
@@ -16,4 +17,5 @@ app.delete('/todos/:todoId',checkAuth,deleteTodoController);
 app.patch('/todos/:todoId',checkAuth,updateTodoController); 
 
 app.post("/todos/assign-category",checkAuth,assignCategoryToTaskController); 
+app.delete("/todos/:todoId/categories/:categoryId",checkAuth,removeCategoryFromTaskController);
 };

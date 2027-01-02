@@ -47,6 +47,9 @@ test("the list is paged and can be filtered", async () => {
   assert.equal(first.data.length, 10);
   assert.equal(second.data.length, 2);
   assert.equal(second.pagination.total, 12);
+  // newest first
+  assert.equal(first.data[0].title, "special");
+  assert.equal(second.data[1].title, "item 1");
 
   const filtered = (await client.get("/todos?status=completed&completed_at=2025-01-01&title=spec")).json;
   assert.deepEqual(filtered.data.map((todo:any) => todo.title), ["special"]);
